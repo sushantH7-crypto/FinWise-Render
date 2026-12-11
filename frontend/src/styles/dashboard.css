@@ -1,0 +1,270 @@
+
+/* =========================================
+   FINWISE - DASHBOARD STYLES
+   Emerald Green + White + Soft Mint
+========================================= */
+
+.page-container {
+  padding: 28px;
+  max-width: 1600px;
+  margin: auto;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.stat-card,
+.dashboard-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-card h3 {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 27px;
+  font-weight: 800;
+  margin: 12px 0;
+}
+
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.dashboard-content {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 22px;
+}
+
+.card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.transaction-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+/* =========================================
+   FINWISE DASHBOARD TRANSACTIONS
+========================================= */
+
+.fin-transactions-panel {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.fin-transaction-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.fin-transaction-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 15px 12px;
+  border-bottom: 1px solid var(--border);
+  box-sizing: border-box;
+}
+
+.fin-transaction-row:last-child {
+  border-bottom: none;
+}
+
+.fin-transaction-symbol {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.fin-transaction-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.fin-transaction-info strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.fin-transaction-info span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.fin-transaction-amount {
+  text-align: right;
+  white-space: nowrap;
+  padding-left: 8px;
+}
+
+.fin-transaction-amount strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.amount-income {
+  color: #159765;
+}
+
+.amount-expense {
+  color: #d45b50;
+}
+
+/* =========================================
+   DASHBOARD SEARCH
+========================================= */
+
+.fin-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.fin-search input {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+
+.fin-search button {
+  flex-shrink: 0;
+  border: none;
+  cursor: pointer;
+  background: var(--primary-light);
+  color: var(--primary);
+  padding: 7px 12px;
+  border-radius: 8px;
+}
+
+/* =========================================
+   EMPTY STATES
+========================================= */
+
+.fin-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 35px 20px;
+}
+
+.fin-empty-state h4 {
+  margin: 12px 0 6px;
+  color: var(--text-primary);
+  font-size: 15px;
+}
+
+.fin-empty-state p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1100px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .page-container {
+    padding: 16px;
+  }
+
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fin-transaction-row {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 10px;
+    padding: 14px 6px;
+  }
+
+  .fin-transaction-symbol {
+    width: 34px;
+    height: 34px;
+  }
+
+  .fin-transaction-amount {
+    grid-column: 2;
+    text-align: left;
+    padding-left: 0;
+  }
+
+  .fin-transaction-amount strong {
+    font-size: 13px;
+  }
+}

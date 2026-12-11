@@ -1,0 +1,52 @@
+
+:root {
+  /* Brand Colors */
+  --primary: #087F5B;
+  --primary-dark: #056344;
+  --primary-light: #DDF5EC;
+  --secondary: #20B486;
+
+  /* Background Colors */
+  --bg-main: #F5F8F7;
+  --bg-white: #FFFFFF;
+  --bg-soft: #EFF7F3;
+
+  /* Text Colors */
+  --text-primary: #172B25;
+  --text-secondary: #718078;
+  --text-light: #9AA79F;
+
+  /* Status Colors */
+  --success: #159B68;
+  --danger: #E05252;
+  --warning: #E9A23B;
+  --info: #4388D6;
+
+  /* Borders and Shadows */
+  --border: #E5ECE8;
+  --shadow-sm: 0 2px 8px rgba(20, 50, 38, 0.05);
+  --shadow-md: 0 8px 24px rgba(20, 50, 38, 0.08);
+  --shadow-lg: 0 16px 40px rgba(20, 50, 38, 0.12);
+
+  /* Border Radius */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Layout */
+  --sidebar-width: 260px;
+  --navbar-height: 76px;
+
+  /* Typography */
+  --font-main: 'Inter', 'Segoe UI', sans-serif;
+}
