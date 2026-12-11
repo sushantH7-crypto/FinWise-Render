@@ -1,6 +1,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import BudgetCard from '../components/budget/BudgetCard';
+import BudgetForm from '../components/budget/BudgetForm';
 
 import {
   formatCurrency,
@@ -13,6 +15,17 @@ import {
   calculateTotalExpenses,
 } from '../utils/calculation';
 
+const BUDGET_STORAGE_KEY = 'finwise-budgets';
+
+function loadBudgets() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(BUDGET_STORAGE_KEY) || '[]');
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
 function BudgetPlanner() {
   const navigate = useNavigate();
 
@@ -21,6 +34,30 @@ function BudgetPlanner() {
   const [exchangeRates, setExchangeRates] = useState({ INR: 1 });
   const [userName, setUserName] = useState('User');
   const [searchTerm, setSearchTerm] = useState('');
+  const [budgets, setBudgets] = useState(loadBudgets);
+  const [budgetForm, setBudgetForm] = useState(null);
+
+  useEffect(() => {
+    localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(budgets));
+  }, [budgets]);
+
+  function saveBudget(values) {
+    const existingId = budgetForm.id;
+    const budget = { ...values, id: existingId ?? crypto.randomUUID() };
+    setBudgets((previous) =>
+      existingId
+        ? previous.map((item) => item.id === existingId ? budget : item)
+        : [...previous, budget]
+    );
+    setBudgetForm(null);
+  }
+
+  function deleteBudget(id) {
+    if (window.confirm('Delete this budget?')) {
+      setBudgets((previous) => previous.filter((budget) => budget.id !== id));
+      setBudgetForm((current) => current?.id === id ? null : current);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -445,23 +482,39 @@ function BudgetPlanner() {
         </div>
       </div>
 
-      {/* Bottom Sections */}
-      <div className="bottom-grid">
-        <div className="content-card">
-          <div className="panel-heading">
-            <div>
-              <h3>Budget Overview</h3>
-              <p>Track your monthly budget</p>
-            </div>
+      <section className="budget-page content-card" aria-labelledby="monthly-budgets">
+        <div className="page-heading-row">
+          <div>
+            <h2 id="monthly-budgets">Monthly Budgets</h2>
+            <p className="page-description">Set limits and track your spending.</p>
           </div>
-
-          <div className="empty-small">
-            <span>▤</span>
-            <p>
-              Visit Budget Planner to manage your budgets.
-            </p>
-          </div>
+          {!budgetForm && (
+            <button type="button" className="primary-button" onClick={() => setBudgetForm({})}>
+              + Add Budget
+            </button>
+          )}
         </div>
+
+        {budgetForm && (
+          <BudgetForm
+            initialBudget={budgetForm.id ? budgetForm : null}
+            onSubmit={saveBudget}
+            onCancel={() => setBudgetForm(null)}
+          />
+        )}
+
+        {budgets.length > 0 ? (
+          <div className="budget-grid">
+            {budgets.map((budget) => (
+              <BudgetCard key={budget.id} budget={budget} onEdit={setBudgetForm} onDelete={deleteBudget} />
+            ))}
+          </div>
+        ) : !budgetForm && (
+          <p className="empty-small">Add a budget to track your first spending limit.</p>
+        )}
+      </section>
+
+      <div className="bottom-grid">
 
         <div className="content-card">
           <div className="panel-heading">
