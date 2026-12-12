@@ -1,5 +1,6 @@
 import '../styles/dashboard.css';
 import { useEffect, useMemo, useState } from 'react';
+import { useRecords } from '../context/recordsContext';
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -16,7 +17,7 @@ import {
 function Dashboard() {
   const navigate = useNavigate();
 
-  const [transactions, setTransactions] = useState([]);
+  const { transactions } = useRecords();
   const [currency, setCurrency] = useState(getCurrency());
   const [exchangeRates, setExchangeRates] = useState({ INR: 1 });
   const [userName, setUserName] = useState('User');
@@ -27,18 +28,13 @@ function Dashboard() {
 
     const loadDashboard = async () => {
       try {
-        const saved = JSON.parse(
-          localStorage.getItem('finwise-transactions') || '[]'
-        );
-
         const user = JSON.parse(
-          localStorage.getItem('finwise-auth-user') || '{}'
+          sessionStorage.getItem('finwise-auth-user') || '{}'
         );
 
         const selectedCurrency = getCurrency();
 
         if (active) {
-          setTransactions(Array.isArray(saved) ? saved : []);
           setCurrency(selectedCurrency);
           setUserName(user.name || 'User');
         }

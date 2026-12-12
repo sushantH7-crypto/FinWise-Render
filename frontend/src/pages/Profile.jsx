@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import '../styles/profile.css';
 
@@ -13,7 +12,7 @@ const DEFAULT_PROFILE = {
 function getLoginUser() {
   try {
     return JSON.parse(
-      localStorage.getItem('finwise-auth-user') || 'null'
+      sessionStorage.getItem('finwise-auth-user') || 'null'
     );
   } catch {
     return null;

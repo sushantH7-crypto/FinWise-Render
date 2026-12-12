@@ -1,5 +1,5 @@
-
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useRecords } from '../context/recordsContext';
 
 import SavingsGoalCard from '../components/savings/SavingsGoalCard';
 import SavingsGoalForm from '../components/savings/SavingsGoalForm';
@@ -12,27 +12,14 @@ import {
 
 import '../styles/savings.css';
 
-const STORAGE_KEY = 'finwise-savings-goals';
-
-function getSavedGoals() {
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || '[]'
-    );
-
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
-  }
-}
-
 function SavingsGoals() {
-  const [goals, setGoals] = useState(getSavedGoals);
+  const { goals, changeRecord } = useRecords();
   const [currencyCode, setCurrencyCode] = useState(getCurrency);
   const [exchangeRates, setExchangeRates] = useState({ INR: 1 });
 
   const [showForm, setShowForm] = useState(false);
   const [editingGoal, setEditingGoal] = useState(null);
+  const draftId = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -68,16 +55,8 @@ function SavingsGoals() {
     return formatCurrency(amount, currencyCode, exchangeRates);
   }
 
-  function saveGoals(updatedGoals) {
-    setGoals(updatedGoals);
-
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(updatedGoals)
-    );
-  }
-
   function openAddForm() {
+    draftId.current = null;
     setEditingGoal(null);
     setShowForm(true);
   }
@@ -92,35 +71,15 @@ function SavingsGoals() {
     setEditingGoal(null);
   }
 
-  function handleSubmit(formData) {
-    if (editingGoal) {
-      const updatedGoals = goals.map((goal) =>
-        goal.id === editingGoal.id
-          ? { ...goal, ...formData }
-          : goal
-      );
-
-      saveGoals(updatedGoals);
-    } else {
-      const newGoal = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        ...formData,
-      };
-
-      saveGoals([...goals, newGoal]);
-    }
-
-    closeForm();
+  async function handleSubmit(formData) {
+    const id = editingGoal?.id ?? (draftId.current ??= crypto.randomUUID());
+    if (await changeRecord('goals', id, formData)) closeForm();
   }
 
-  function handleDelete(goalId) {
-    const confirmed = window.confirm(
-      'Are you sure you want to delete this savings goal?'
-    );
-
-    if (!confirmed) return;
-
-    saveGoals(goals.filter((goal) => goal.id !== goalId));
+  async function handleDelete(id) {
+    if (window.confirm('Are you sure you want to delete this savings goal?')) {
+      await changeRecord('goals', id);
+    }
   }
 
   const totalTarget = goals.reduce(

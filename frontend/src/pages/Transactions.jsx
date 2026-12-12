@@ -1,5 +1,5 @@
-
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRecords } from '../context/recordsContext';
 
 import TransactionForm from '../components/transactions/TransactionForm';
 import TransactionTable from '../components/transactions/TransactionTable';
@@ -16,23 +16,8 @@ import {
   calculateTotalExpenses,
 } from '../utils/calculation';
 
-const STORAGE_KEY = 'finwise-transactions';
-
-function getSavedTransactions() {
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || '[]'
-    );
-
-    return Array.isArray(saved) ? saved : [];
-  } catch (error) {
-    console.error('Unable to load transactions:', error);
-    return [];
-  }
-}
-
 function Transactions() {
-  const [transactions, setTransactions] = useState(getSavedTransactions);
+  const { transactions, changeRecord } = useRecords();
   const [currencyCode, setCurrencyCode] = useState(getCurrency);
   const [exchangeRates, setExchangeRates] = useState({ INR: 1 });
   const [ratesLoading, setRatesLoading] = useState(false);
@@ -41,6 +26,7 @@ function Transactions() {
   const [filter, setFilter] = useState('All');
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const draftId = useRef(null);
 
   // Update currency and exchange rates
   useEffect(() => {
@@ -86,48 +72,20 @@ function Transactions() {
     };
   }, []);
 
-  // Save transactions
-  useEffect(() => {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(transactions)
-    );
-  }, [transactions]);
-
-  // Add or update transaction
-  const addOrUpdateTransaction = (data) => {
-    if (editingTransaction) {
-      setTransactions((current) =>
-        current.map((item) =>
-          item.id === editingTransaction.id
-            ? { ...data, id: item.id }
-            : item
-        )
-      );
-
+  async function addOrUpdateTransaction(data) {
+    const id = editingTransaction?.id ?? (draftId.current ??= crypto.randomUUID());
+    if (await changeRecord('transactions', id, data)) {
+      draftId.current = null;
       setEditingTransaction(null);
-    } else {
-      setTransactions((current) => [
-        { ...data, id: Date.now() },
-        ...current,
-      ]);
+      setShowForm(false);
     }
+  }
 
-    setShowForm(false);
-  };
-
-  // Delete transaction
-  const deleteTransaction = (id) => {
-    const confirmed = window.confirm(
-      'Are you sure you want to delete this transaction?'
-    );
-
-    if (!confirmed) return;
-
-    setTransactions((current) =>
-      current.filter((item) => item.id !== id)
-    );
-  };
+  async function deleteTransaction(id) {
+    if (window.confirm('Are you sure you want to delete this transaction?')) {
+      await changeRecord('transactions', id);
+    }
+  }
 
   // Edit transaction
   const editTransaction = (transaction) => {
@@ -195,6 +153,7 @@ function Transactions() {
           className="primary-button"
           type="button"
           onClick={() => {
+            draftId.current = null;
             setEditingTransaction(null);
             setShowForm((previous) => !previous);
           }}

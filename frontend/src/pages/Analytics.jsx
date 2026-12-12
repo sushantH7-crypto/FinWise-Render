@@ -1,5 +1,5 @@
-
 import { useEffect, useMemo, useState } from 'react';
+import { useRecords } from '../context/recordsContext';
 
 import {
   getCurrency,
@@ -8,8 +8,6 @@ import {
 } from '../utils/currency';
 
 import '../styles/analytics.css';
-
-const STORAGE_KEY = 'finwise-transactions';
 
 const categoryColors = [
   '#087f5b',
@@ -22,21 +20,9 @@ const categoryColors = [
   '#65a58c',
 ];
 
-function getTransactions() {
-  try {
-    const data = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || '[]'
-    );
-
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
-
 function Analytics() {
   const [period, setPeriod] = useState('all');
-  const [transactions, setTransactions] = useState(getTransactions);
+  const { transactions } = useRecords();
   const [currencyCode, setCurrencyCode] = useState(getCurrency);
   const [exchangeRates, setExchangeRates] = useState({ INR: 1 });
 
@@ -58,20 +44,12 @@ function Analytics() {
       if (active) setExchangeRates(rates);
     }
 
-    function refreshTransactions() {
-      setTransactions(getTransactions());
-    }
-
     updateCurrency();
     window.addEventListener('focus', updateCurrency);
-    window.addEventListener('focus', refreshTransactions);
-    window.addEventListener('storage', refreshTransactions);
 
     return () => {
       active = false;
       window.removeEventListener('focus', updateCurrency);
-      window.removeEventListener('focus', refreshTransactions);
-      window.removeEventListener('storage', refreshTransactions);
     };
   }, []);
 

@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -67,9 +66,8 @@ function Register() {
       );
 
       if (response.data.token) {
-        localStorage.setItem('finwise-token', response.data.token);
-        sessionStorage.setItem('finwise-tab-auth', 'true');
-        localStorage.setItem(
+        sessionStorage.setItem('finwise-token', response.data.token);
+        sessionStorage.setItem(
           'finwise-auth-user',
           JSON.stringify(response.data.user)
         );

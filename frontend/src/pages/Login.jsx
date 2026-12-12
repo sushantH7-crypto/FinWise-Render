@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -58,9 +57,9 @@ function Login() {
         throw new Error('Invalid response from server.');
       }
 
-      localStorage.setItem('finwise-token', token);
+      sessionStorage.setItem('finwise-token', token);
 
-      localStorage.setItem(
+      sessionStorage.setItem(
         'finwise-auth-user',
         JSON.stringify(user)
       );
@@ -69,9 +68,6 @@ function Login() {
         'finwise-last-login-email',
         user.email.toLowerCase()
       );
-
-      // Mark this browser tab as authenticated
-      sessionStorage.setItem('finwise-tab-auth', 'true');
 
       navigate('/', { replace: true });
 

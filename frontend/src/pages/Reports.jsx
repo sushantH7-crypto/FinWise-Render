@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from 'react';
+import { useRecords } from '../context/recordsContext';
 
 import {
   getCurrency,
@@ -9,21 +9,9 @@ import {
 
 import '../styles/reports.css';
 
-function getSavedTransactions() {
-  try {
-    const data = JSON.parse(
-      localStorage.getItem('finwise-transactions') || '[]'
-    );
-
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
-
 function Reports() {
   const [selectedMonth, setSelectedMonth] = useState('all');
-  const [transactions, setTransactions] = useState(getSavedTransactions);
+  const { transactions } = useRecords();
   const [currencyCode, setCurrencyCode] = useState(getCurrency);
   const [exchangeRates, setExchangeRates] = useState({ INR: 1 });
 
@@ -45,21 +33,13 @@ function Reports() {
       if (active) setExchangeRates(rates);
     }
 
-    function refreshTransactions() {
-      setTransactions(getSavedTransactions());
-    }
-
     updateCurrency();
 
     window.addEventListener('focus', updateCurrency);
-    window.addEventListener('focus', refreshTransactions);
-    window.addEventListener('storage', refreshTransactions);
 
     return () => {
       active = false;
       window.removeEventListener('focus', updateCurrency);
-      window.removeEventListener('focus', refreshTransactions);
-      window.removeEventListener('storage', refreshTransactions);
     };
   }, []);
 

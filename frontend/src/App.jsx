@@ -1,4 +1,3 @@
-
 import './App.css';
 
 import {
@@ -8,8 +7,9 @@ import {
   Outlet,
 } from 'react-router-dom';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
+import RecordsProvider from './context/RecordsProvider';
 import MainLayout from './layout/MainLayout';
 
 import Login from './pages/Login';
@@ -29,33 +29,13 @@ import Settings from './pages/Settings';
 import NotFound from './pages/NotFound';
 
 function ProtectedLayout() {
-  const [authenticated, setAuthenticated] = useState(
-    sessionStorage.getItem('finwise-tab-auth') === 'true' &&
-    Boolean(localStorage.getItem('finwise-token'))
-  );
-
-  useEffect(() => {
-    const checkAuth = () => {
-      setAuthenticated(
-        sessionStorage.getItem('finwise-tab-auth') === 'true' &&
-        Boolean(localStorage.getItem('finwise-token'))
-      );
-    };
-
-    window.addEventListener('storage', checkAuth);
-
-    return () => {
-      window.removeEventListener('storage', checkAuth);
-    };
-  }, []);
-
-  if (!authenticated) {
+  if (!sessionStorage.getItem('finwise-token')) {
     return <Navigate to="/login" replace />;
   }
 
   return (
     <MainLayout>
-      <Outlet />
+      <RecordsProvider><Outlet /></RecordsProvider>
     </MainLayout>
   );
 }
@@ -104,7 +84,7 @@ function App() {
       />
 
       {/* Protected Dashboard Routes */}
-      <Route path="/" element={expo ? <MainLayout><Outlet /></MainLayout> : <ProtectedLayout />}>
+      <Route path="/" element={expo ? <MainLayout><RecordsProvider guest><Outlet /></RecordsProvider></MainLayout> : <ProtectedLayout />}>
         <Route index element={<Dashboard />} />
         <Route path="transactions" element={<Transactions />} />
         <Route path="budget" element={<BudgetPlanner />} />

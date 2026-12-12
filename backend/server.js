@@ -15,6 +15,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use('/api/auth', authRoutes);
+app.use('/api/records', require('./routes/recordsRoutes'));
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 app.use('/api', (_req, res) => res.status(404).json({ message: 'API route not found' }));

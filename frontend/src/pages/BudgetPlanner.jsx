@@ -1,5 +1,5 @@
-
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRecords } from '../context/recordsContext';
 import { useNavigate } from 'react-router-dom';
 import BudgetCard from '../components/budget/BudgetCard';
 import BudgetForm from '../components/budget/BudgetForm';
@@ -15,46 +15,24 @@ import {
   calculateTotalExpenses,
 } from '../utils/calculation';
 
-const BUDGET_STORAGE_KEY = 'finwise-budgets';
-
-function loadBudgets() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(BUDGET_STORAGE_KEY) || '[]');
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
-  }
-}
-
 function BudgetPlanner() {
   const navigate = useNavigate();
 
-  const [transactions, setTransactions] = useState([]);
+  const { transactions, budgets, changeRecord } = useRecords();
   const [currency, setCurrency] = useState(getCurrency());
   const [exchangeRates, setExchangeRates] = useState({ INR: 1 });
   const [userName, setUserName] = useState('User');
   const [searchTerm, setSearchTerm] = useState('');
-  const [budgets, setBudgets] = useState(loadBudgets);
   const [budgetForm, setBudgetForm] = useState(null);
+  const draftId = useRef(null);
 
-  useEffect(() => {
-    localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(budgets));
-  }, [budgets]);
-
-  function saveBudget(values) {
-    const existingId = budgetForm.id;
-    const budget = { ...values, id: existingId ?? crypto.randomUUID() };
-    setBudgets((previous) =>
-      existingId
-        ? previous.map((item) => item.id === existingId ? budget : item)
-        : [...previous, budget]
-    );
-    setBudgetForm(null);
+  async function saveBudget(values) {
+    const id = budgetForm.id ?? (draftId.current ??= crypto.randomUUID());
+    if (await changeRecord('budgets', id, values)) setBudgetForm(null);
   }
 
-  function deleteBudget(id) {
-    if (window.confirm('Delete this budget?')) {
-      setBudgets((previous) => previous.filter((budget) => budget.id !== id));
+  async function deleteBudget(id) {
+    if (window.confirm('Delete this budget?') && await changeRecord('budgets', id)) {
       setBudgetForm((current) => current?.id === id ? null : current);
     }
   }
@@ -64,18 +42,13 @@ function BudgetPlanner() {
 
     const loadDashboard = async () => {
       try {
-        const saved = JSON.parse(
-          localStorage.getItem('finwise-transactions') || '[]'
-        );
-
         const user = JSON.parse(
-          localStorage.getItem('finwise-auth-user') || '{}'
+          sessionStorage.getItem('finwise-auth-user') || '{}'
         );
 
         const selectedCurrency = getCurrency();
 
         if (active) {
-          setTransactions(Array.isArray(saved) ? saved : []);
           setCurrency(selectedCurrency);
           setUserName(user.name || 'User');
         }
@@ -489,7 +462,10 @@ function BudgetPlanner() {
             <p className="page-description">Set limits and track your spending.</p>
           </div>
           {!budgetForm && (
-            <button type="button" className="primary-button" onClick={() => setBudgetForm({})}>
+            <button type="button" className="primary-button" onClick={() => {
+              draftId.current = null;
+              setBudgetForm({});
+            }}>
               + Add Budget
             </button>
           )}
